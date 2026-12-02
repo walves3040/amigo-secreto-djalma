@@ -128,6 +128,7 @@ h2.laco::after{content:"";display:inline-block;width:1.15em;height:.75em;margin-
 .vazio{color:var(--mut);font-style:italic}
 .pista{background:light-dark(#f4ead6,#2e2420);border-radius:16px;padding:12px 16px;margin-top:12px;text-align:left}
 /* presentes */
+#cartoes{display:none!important}
 .cartoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}
 .cartao{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;scroll-margin-top:20px;position:relative;overflow:hidden}
 .cartao::after{content:"";position:absolute;right:0;top:0;width:70px;height:70px;background:linear-gradient(225deg,var(--gold) 0 18%,transparent 18%),linear-gradient(225deg,transparent 30%,var(--rasp) 30% 42%,transparent 42%);opacity:.55}
@@ -226,6 +227,7 @@ body.telao{overflow:hidden;height:100dvh;padding:0!important}
  .holofote img{width:10vh;height:10vh}.faixa img{width:min(7vw,5vh);height:min(7vw,5vh)}.faixa{justify-content:space-between;gap:0}
 }
 .minha{background:var(--card);border:2px dashed var(--gold);border-radius:24px;padding:18px 20px;margin:0 0 24px}
+.m-passos{margin:6px 0 4px;padding-left:22px;font-size:16px;line-height:1.45}.m-passos li{margin:2px 0}
 .minha-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.minha-top h3{margin:0}
 .m-fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px}
 .m-fotos button{border:0;background:none;padding:4px;border-radius:16px;cursor:pointer;color:var(--ink);font-weight:600;font-size:14px}
@@ -483,18 +485,18 @@ body.telao{overflow:hidden;height:100dvh;padding:0!important}
 <!-- PRESENTES -->
 <section class="pg" id="pg-presentes"><div class="band"><div class="wrap">
 <h2 class="laco">Lista de presentes</h2>
-<p class="lead">O que cada um gostaria de ganhar. Use como inspiração — o carinho na escolha vale mais que o preço.</p>
+<p class="lead">Cada um escreve o que gostaria de ganhar — e só o seu amigo secreto vê, ao abrir o presente.</p>
 <div class="minha" id="minha">
-<div class="minha-top"><div><h3>Sua lista de desejos</h3><p class="aviso" id="m-status">Escreva você mesmo o que gostaria de ganhar. Leva 1 minuto!</p></div><button class="btn" type="button" id="b-minha">Escrever minha lista</button></div>
+<div class="minha-top"><div><h3>Escreva sua lista de presentes</h3><ol class="m-passos"><li>Toque em <b>Escrever minha lista</b> e na sua foto.</li><li>Digite sua senha de 6 números (a mesma do sorteio).</li><li>Escreva até 5 ideias e toque em <b>Salvar</b>.</li></ol><p class="aviso" id="m-status">🤫 Sua lista é secreta: só quem te tirou vê, ao abrir o presente. Dá para editar quando quiser.</p></div><button class="btn" type="button" id="b-minha">Escrever minha lista</button></div>
 <div id="m-passo1" hidden><p><b>Quem é você?</b> Toque na sua foto.</p><div class="m-fotos" id="m-fotos"></div></div>
 <form id="m-form" hidden autocomplete="off">
 <div class="m-quem"><img id="m-foto" alt=""><div><h3 id="m-nome"></h3><button class="btn o mini" type="button" id="m-trocar">Não sou eu</button></div></div>
-<div class="m-ideias" id="m-ideias"></div>
+<div id="m-login"><label class="m-pin">Sua senha de 6 números (a mesma do sorteio)<input class="t" id="m-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••"></label>
+<div class="acts"><button class="btn" type="button" id="m-abrir">Abrir minha lista</button><button class="btn o" type="button" data-mfecha>Cancelar</button></div></div>
+<div id="m-edita" hidden><div class="m-ideias" id="m-ideias"></div>
 <label>Observação (opcional)<input class="t" id="m-obs" maxlength="160" placeholder="Ex.: visto M, amo café, nada de chocolate"></label>
-<label class="m-pin">Sua senha de 4 números<input class="t" id="m-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••"><small id="m-pin-ajuda">Na primeira vez, invente uma senha. Ela protege sua lista: só quem souber a senha consegue editar depois.</small></label>
+<div class="acts"><button class="btn" type="submit" id="m-salvar">Salvar minha lista</button><button class="btn o" type="button" data-mfecha>Cancelar</button></div></div>
 <p class="erro" id="m-erro" role="alert"></p>
-<div class="acts"><button class="btn" type="submit" id="m-salvar">Salvar minha lista</button><button class="btn o" type="button" id="m-cancelar">Cancelar</button></div>
-<div id="m-zap" hidden class="pista"></div>
 </form>
 </div>
 <div class="cartoes" id="cartoes"></div>
@@ -653,7 +655,7 @@ $('#f-codigo').onsubmit=e=>{e.preventDefault();const r=decodificar($('#cod').val
 $('#caixa').onclick=()=>{if(alvo===null){$('#pin').focus();return}if(abrindo)return;abrindo=true;vibra(60);const c=$('#caixa');c.classList.remove('treme');c.classList.add('aberta');$('#p-dica').textContent='Rufem os tambores…';
 setTimeout(()=>{c.style.display='none';$('#revela').classList.add('on');$('#r-nome').textContent='';embaralha()},650)};
 function embaralha(){const img=$('#r-foto');let k=0;const passos=16,outros=NOMES.map((_,i)=>i).filter(i=>i!==quem);
-(function tick(){if(k<passos){img.src=FOTOS[outros[Math.floor(Math.random()*outros.length)]];tum();k++;setTimeout(tick,60+k*k*2.2)}else{img.src=FOTOS[alvo];$('#r-nome').textContent=NOMES[alvo];$('#p-dica').textContent='Shhh… é segredo!';fanfarra();vibra([80,60,80,60,200]);confete();$('#r-lista').innerHTML=listaHTML(alvo);$('#r-extra').hidden=false;abrindo=false}})()}
+(function tick(){if(k<passos){img.src=FOTOS[outros[Math.floor(Math.random()*outros.length)]];tum();k++;setTimeout(tick,60+k*k*2.2)}else{img.src=FOTOS[alvo];$('#r-nome').textContent=NOMES[alvo];$('#p-dica').textContent='Shhh… é segredo!';fanfarra();vibra([80,60,80,60,200]);confete();$('#r-lista').innerHTML=listaHTML(alvo);puxar().then(()=>{if(alvo!==null)$('#r-lista').innerHTML=listaHTML(alvo)});$('#r-extra').hidden=false;abrindo=false}})()}
 function listaHTML(i){const l=(D.sugestoes[NOMES[i]]||[]).filter(Boolean),o=D.obs[NOMES[i]];return(l.length?l.map(x=>`<li>${esc(x)}</li>`).join(''):'<li class="vazio">Ainda não enviou sugestões — que tal uma surpresa?</li>')+(o?`<li class="vazio">${esc(o)}</li>`:'')}
 const PISTAS=['Meu amigo secreto chega na escola antes de muita gente… ou será depois?','Meu amigo secreto tem um sorriso que ilumina a sala dos professores.','Meu amigo secreto já me ajudou num dia corrido — e talvez nem lembre disso.','Meu amigo secreto tem uma letra do nome que também está no meu.','Meu amigo secreto adora um cafezinho (ou finge muito bem).','Meu amigo secreto é daquelas pessoas que todo aluno conhece pelo nome.','Meu amigo secreto tem um estilo que é só dele(a).','Se meu amigo secreto fosse uma matéria, seria a mais animada da grade.','Meu amigo secreto sabe contar uma boa história.','Meu amigo secreto está nesta sala… e talvez esteja olhando para mim agora.'];
 $('#b-pista').onclick=()=>{const p=$('#pista');p.hidden=false;p.innerHTML='<b>Ideia de pista:</b> '+esc(PISTAS[Math.floor(Math.random()*PISTAS.length)])+'<br><small>Toque de novo para outra. Adapte para o seu amigo!</small>';sininho()};
@@ -682,39 +684,40 @@ $('#b-copiar').onclick=async()=>{try{await navigator.clipboard.writeText(dadosTx
 $('#b-colar').onclick=()=>{const t=$('#t-colar');if(t.hidden){t.hidden=false;t.focus();return}try{const n=JSON.parse(t.value);if(!n.evento)throw 0;D=Object.assign({evento:{},sugestoes:{},obs:{},codigos:null},n);salvar();toast('Dados carregados!');setTimeout(()=>location.reload(),600)}catch(e){toast('Esses dados não parecem válidos.')}};
 $('#b-baixar').onclick=()=>{try{const html=ORIG.replace(/(<script id="dados" type="application\/json">)[\s\S]*?(<\/script>)/,(_,a,b)=>a+JSON.stringify(Object.assign({},D,{codigos:null})).replace(/</g,'\\u003c')+b);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='amigo-secreto-djalma.html';document.body.appendChild(a);a.click();a.remove();toast('Site baixado sem os códigos — eles ficam só neste aparelho.')}catch(e){toast('Download bloqueado aqui — use "Copiar dados".')}};
 
-/* ---------- cada um escreve a própria lista (Planilha Google) ---------- */
-let mQuem=null,temSenha={};
-const planilhaOk=()=>/^https:\/\/script\.google(usercontent)?\.com\//.test(D.planilha||'');
-function aplicaRemoto(d){if(!d)return;for(const n of NOMES){if(d[n]){D.sugestoes[n]=(d[n].ideias||[]).map(String).slice(0,5);D.obs[n]=String(d[n].obs||'');temSenha[n]=true}}renderCartoes();if(document.body.classList.contains('telao')&&hfI>=0){hfI--;holofote()}}
-async function puxar(){if(!planilhaOk())return false;try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),10000);const r=await fetch(D.planilha+(D.planilha.includes('?')?'&':'?')+'t='+Date.now(),{signal:ctl.signal});clearTimeout(tm);const j=await r.json();if(j&&j.ok){aplicaRemoto(j.dados);return true}}catch(e){}return false}
+/* ---------- cada um escreve a própria lista (com a senha do sorteio) ---------- */
+const API='https://script.google.com/macros/s/AKfycbwyGu7ExLiFZQx5u9kGjOWHViZY3L0_GQ0y_OEC3GAJfSGHoRJazG6P1mMAlB6SbM58/exec';let mQuem=null,mChave=null;
+function aplicaRemoto(d){if(!d)return;for(const n of NOMES){if(d[n]){D.sugestoes[n]=(d[n].ideias||[]).map(String).slice(0,5);D.obs[n]=String(d[n].obs||'')}}renderCartoes();if(document.body.classList.contains('telao')&&hfI>=0){hfI--;holofote()}}
+async function api(body){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);const r=await fetch(API,body?{method:'POST',body:JSON.stringify(body),signal:ctl.signal}:{signal:ctl.signal});clearTimeout(tm);return r.json()}
+async function puxar(){try{const j=await api();if(j&&j.ok)aplicaRemoto(j.dados)}catch(e){}}
 $('#m-fotos').innerHTML=NOMES.map((n,i)=>`<button type="button" data-m="${i}"><img src="${FOTOS[i]}" alt="">${esc(n)}</button>`).join('');
 $('#m-ideias').innerHTML=[1,2,3,4,5].map(k=>`<input class="t" maxlength="120" data-id="${k}" placeholder="Ideia ${k}${k>3?' (opcional)':''}" aria-label="Ideia ${k}">`).join('');
-function mFecha(){$('#m-passo1').hidden=true;$('#m-form').hidden=true;$('#b-minha').hidden=false;mQuem=null}
-$('#b-minha').onclick=()=>{$('#b-minha').hidden=true;$('#m-passo1').hidden=false;$('#m-form').hidden=true;puxar()};
-$$('#m-fotos button').forEach(b=>b.onclick=()=>{mQuem=+b.dataset.m;const n=NOMES[mQuem];$('#m-foto').src=FOTOS[mQuem];$('#m-nome').textContent=n;const l=D.sugestoes[n]||[];$$('#m-ideias input').forEach((inp,k)=>inp.value=l[k]||'');$('#m-obs').value=D.obs[n]||'';$('#m-pin').value='';$('#m-erro').textContent='';$('#m-zap').hidden=true;
-$('#m-pin-ajuda').textContent=temSenha[n]?'Digite a senha que você criou da primeira vez.':'Na primeira vez, invente uma senha. Ela protege sua lista: só quem souber a senha consegue editar depois.';
-$('.m-pin').hidden=!planilhaOk();$('#m-salvar').textContent=planilhaOk()?'Salvar minha lista':'Preparar mensagem';$('#m-passo1').hidden=true;$('#m-form').hidden=false;sininho();setTimeout(()=>$('#m-ideias input').focus(),200)});
+function mFecha(){$('#m-passo1').hidden=true;$('#m-form').hidden=true;$('#b-minha').hidden=false;mQuem=null;mChave=null}
+$('#b-minha').onclick=()=>{$('#b-minha').hidden=true;$('#m-passo1').hidden=false;$('#m-form').hidden=true};
+$$('#m-fotos button').forEach(b=>b.onclick=()=>{mQuem=+b.dataset.m;mChave=null;$('#m-foto').src=FOTOS[mQuem];$('#m-nome').textContent=NOMES[mQuem];$('#m-pin').value='';$('#m-erro').textContent='';$('#m-login').hidden=false;$('#m-edita').hidden=true;$('#m-passo1').hidden=true;$('#m-form').hidden=false;sininho();setTimeout(()=>$('#m-pin').focus(),200)});
 $('#m-trocar').onclick=()=>{$('#m-form').hidden=true;$('#m-passo1').hidden=false};
-$('#m-cancelar').onclick=mFecha;
-function mZap(n,ideias,obs){const txt=`🎁 Minha lista para o Amigo Secreto Djalma (${n}):\n`+ideias.map(x=>'• '+x).join('\n')+(obs?`\nObs.: ${obs}`:'');const z=$('#m-zap');z.hidden=false;z.innerHTML=`<b>Mande sua lista para o organizador:</b><br><a class="btn v mini" style="margin-top:8px" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>`}
-$('#m-form').onsubmit=async e=>{e.preventDefault();if(mQuem===null)return;const n=NOMES[mQuem],ideias=$$('#m-ideias input').map(i=>i.value.trim()).filter(Boolean),obs=$('#m-obs').value.trim(),pin=$('#m-pin').value.trim();
+$$('[data-mfecha]').forEach(b=>b.onclick=mFecha);
+$('#m-pin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#m-abrir').click()}});
+$('#m-abrir').onclick=async()=>{if(mQuem===null)return;const pin=$('#m-pin').value.trim();if(!/^\d{6}$/.test(pin)){$('#m-erro').textContent='A senha tem 6 números.';return}
+const bt=$('#m-abrir');bt.disabled=true;bt.textContent='Abrindo…';$('#m-erro').textContent='';
+try{const k=await CF.chave(mQuem,pin);const j=await api({acao:'ver',nome:NOMES[mQuem],chave:k});
+if(j.ok){mChave=k;const l=(j.lista&&j.lista.ideias)||[];$$('#m-ideias input').forEach((inp,i)=>inp.value=l[i]||'');$('#m-obs').value=(j.lista&&j.lista.obs)||'';$('#m-login').hidden=true;$('#m-edita').hidden=false;setTimeout(()=>$('#m-ideias input').focus(),200)}
+else $('#m-erro').textContent=j.erro==='senha'?'Senha incorreta. Use a mesma senha que você criou para o sorteio.':'Não deu certo. Tente de novo.'}
+catch(err){$('#m-erro').textContent='Sem conexão agora. Tente de novo em instantes.'}
+bt.disabled=false;bt.textContent='Abrir minha lista'};
+$('#m-form').onsubmit=async e=>{e.preventDefault();if(mQuem===null||!mChave)return;const n=NOMES[mQuem],ideias=$$('#m-ideias input').map(i=>i.value.trim()).filter(Boolean),obs=$('#m-obs').value.trim();
 if(!ideias.length){$('#m-erro').textContent='Escreva pelo menos uma ideia de presente.';return}
-if(!planilhaOk()){$('#m-erro').textContent='';mZap(n,ideias,obs);return}
-if(!/^\d{4}$/.test(pin)){$('#m-erro').textContent='A senha precisa ter 4 números.';$('#m-pin').focus();return}
 const bt=$('#m-salvar');bt.disabled=true;bt.textContent='Salvando…';$('#m-erro').textContent='';
-try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);const r=await fetch(D.planilha,{method:'POST',body:JSON.stringify({nome:n,ideias,obs,pin}),signal:ctl.signal});clearTimeout(tm);const j=await r.json();
-if(j.ok){aplicaRemoto(j.dados);mFecha();$('#m-status').textContent=`Lista de ${n} salva! Você pode voltar e editar quando quiser com a sua senha.`;fanfarra();confete();setTimeout(()=>{const c=$('#c'+NOMES.indexOf(n));c.scrollIntoView({behavior:'smooth',block:'center'});$$('.cartao').forEach(x=>x.classList.remove('alvo'));c.classList.add('alvo')},300)}
-else{$('#m-erro').textContent=j.erro==='senha'?'Senha incorreta. Esqueceu? Peça ao organizador para liberar a sua lista.':'Não deu para salvar. Confira os campos e tente de novo.'}}
-catch(err){$('#m-erro').textContent='Sem conexão com a planilha agora. Você pode mandar a lista pelo WhatsApp:';mZap(n,ideias,obs)}
+try{const j=await api({acao:'salvar',nome:n,chave:mChave,ideias,obs});
+if(j.ok){aplicaRemoto(j.dados);mFecha();$('#m-status').textContent=`✅ Lista de ${n} salva! Só quem te tirou vai ver. Pode voltar e editar quando quiser.`;fanfarra();confete()}
+else $('#m-erro').textContent=j.erro==='senha'?'Senha incorreta.':'Não deu para salvar. Tente de novo.'}
+catch(err){$('#m-erro').textContent='Sem conexão agora. Tente de novo em instantes.'}
 bt.disabled=false;bt.textContent='Salvar minha lista'};
-$('#e-planilha').value=D.planilha||'';$('#e-planilha').oninput=()=>{D.planilha=$('#e-planilha').value.trim();salvar()};
-$('#b-testar').onclick=async()=>{const s=$('#t-planilha');if(!planilhaOk()){s.textContent='Cole o endereço que termina em /exec.';return}s.textContent='Testando…';s.textContent=await puxar()?'Conectado! As listas já aparecem no site.':'Não conectou. Confira a implantação (acesso: Qualquer pessoa).'};
-puxar();setInterval(()=>{if(!document.hidden&&($('#pg-presentes').classList.contains('on')||document.body.classList.contains('telao')))puxar()},45000);
+puxar();setInterval(()=>{if(!document.hidden&&['#pg-sortear','#pg-presentes'].some(s=>$(s).classList.contains('on'))||document.body.classList.contains('telao'))puxar()},45000);
 
 /* ---------- modo telão ---------- */
 $('#faixa').innerHTML=NOMES.map((n,i)=>`<img src="${FOTOS[i]}" alt="${esc(n)}" title="${esc(n)}">`).join('');
 let hfI=-1,hfT=null,clkT=null,quietoT=null;
-function holofote(){hfI=(hfI+1)%N;const h=$('#holofote');h.classList.add('troca');setTimeout(()=>{$('#hf-foto').src=FOTOS[hfI];$('#hf-nome').textContent=NOMES[hfI];const l=(D.sugestoes[NOMES[hfI]]||[]).filter(Boolean),o=D.obs[NOMES[hfI]];$('#hf-lista').innerHTML=(l.length?l.slice(0,4).map(x=>`<li>${esc(x)}</li>`).join('')+(l.length>4?`<li class="vazio">e mais ${l.length-4}…</li>`:''):'<li class="vazio">Ainda pensando no que pedir… surpresa vale!</li>')+(o?`<li class="vazio">${esc(o)}</li>`:'');$$('#faixa img').forEach((im,k)=>im.classList.toggle('on',k===hfI));h.classList.remove('troca')},400)}
+function holofote(){hfI=(hfI+1)%N;const h=$('#holofote');h.classList.add('troca');setTimeout(()=>{$('#hf-foto').src=FOTOS[hfI];$('#hf-nome').textContent=NOMES[hfI];const l=(D.sugestoes[NOMES[hfI]]||[]).filter(Boolean);$('#hf-lista').innerHTML=l.length?'<li>Lista de presentes pronta ✓</li><li class="vazio">Só o amigo secreto pode ver 🤫</li>':'<li class="vazio">Ainda escrevendo a lista…</li><li class="vazio">Entre em Presentes e escreva a sua!</li>';$$('#faixa img').forEach((im,k)=>im.classList.toggle('on',k===hfI));h.classList.remove('troca')},400)}
 function relogio(){const e=D.evento,b=$('#tl-contagem');if(!e.data){b.innerHTML='<div class="bx tit">Data da troca: em breve!</div>';return}const ms=new Date(e.data+'T'+(e.hora||'12:00'))-new Date();if(ms<=0){b.innerHTML='<div class="bx"><b>É hoje!</b><span>Bora revelar!</span></div>';return}const v=[[Math.floor(ms/864e5),'dias'],[Math.floor(ms/36e5)%24,'horas'],[Math.floor(ms/6e4)%60,'min'],[Math.floor(ms/1e3)%60,'seg']];b.innerHTML='<div class="bx tit">Faltam</div>'+v.map(([n,l])=>`<div class="bx"><b>${String(n).padStart(2,'0')}</b><span>${l}</span></div>`).join('')}
 function mexeu(){document.body.classList.add('mexeu');document.body.classList.remove('quieto');clearTimeout(quietoT);quietoT=setTimeout(()=>document.body.classList.replace('mexeu','quieto'),2500)}
 function telaCheia(){try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen).call(d).catch?.(()=>{})}catch(e){}}
